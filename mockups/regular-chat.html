@@ -1,0 +1,82 @@
+<style>
+  #relay-preview { display:grid; justify-items:center; padding:12px 0; }
+  #relay-preview .mode-preview { margin-top:12px; }
+  #relay-phone { color-scheme:light dark; --surface:light-dark(#fcfcff,#15171b); --ink:light-dark(#1b1b20,#e6e7ed); --quiet:light-dark(#4b505a,#bbc1ce); --line:light-dark(#d9dae2,#444852); --bubble:light-dark(#eff0f5,#242831); --active:light-dark(#dbe7ff,#283c62); --action:light-dark(#365b96,#afc7ff); --on-action:light-dark(#fff,#142949); box-sizing:border-box; width:min(100%,390px); min-height:680px; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:22px; background:var(--surface); color:var(--ink); font:400 15px/1.45 Roboto,system-ui,sans-serif; }
+  #relay-phone * { box-sizing:border-box; }
+  #relay-phone header { display:flex; justify-content:center; padding:12px; border-bottom:1px solid var(--line); }
+  #relay-phone small { color:var(--quiet); font-size:12px; }
+  #relay-phone .chat { display:flex; flex:1; }
+  #relay-phone .tools { order:-1; position:relative; align-self:stretch; align-content:center; display:grid; gap:4px; margin-left:4px; padding-right:5px; }
+  #relay-phone .tools::before { content:""; position:absolute; inset:14px 1px 14px auto; width:1px; background:var(--line); }
+  #relay-preview:has(#relay-roman-preview:checked) .tools::after { content:""; position:absolute; top:14px; right:-2px; width:7px; height:15px; background:var(--quiet); clip-path:polygon(50% 0,100% 70%,50% 100%,0 70%); pointer-events:none; }
+  #relay-phone .agents { display:flex; gap:6px; }
+  #relay-phone .agent { display:grid; place-items:center; align-content:center; gap:3px; width:52px; min-height:52px; border:1px solid var(--line); border-radius:10px; background:var(--bubble); }
+  #relay-phone .active { background:var(--active); box-shadow:0 0 8px color-mix(in srgb,var(--action) 42%,transparent); }
+  #relay-phone .timeline { position:relative; isolation:isolate; flex:1; min-width:0; padding:15px 12px; display:flex; flex-direction:column; gap:15px; }
+  #relay-phone .imprint { position:absolute; inset:0; z-index:-1; display:grid; place-items:center; color:var(--ink); opacity:.07; font-size:clamp(56px, 21vw, 86px); font-weight:500; letter-spacing:.08em; pointer-events:none; }
+  #relay-phone .message { align-self:flex-start; padding:9px 11px; background:var(--bubble); border-radius:12px; }
+  #relay-phone .mine { align-self:flex-end; background:var(--active); }
+  #relay-phone .event { color:var(--quiet); font-size:13px; display:flex; gap:6px; align-items:center; }
+  #relay-phone footer { padding:12px; border-top:1px solid var(--line); }
+  #relay-phone .actions { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px; }
+  #relay-phone .actions input { width:100%; min-width:0; }
+  #relay-phone .composer-options { position:relative; }
+  #relay-phone .composer-options summary { display:grid; place-items:center; min-width:44px; min-height:44px; border:1px solid var(--line); border-radius:10px; }
+  #relay-phone .composer-options summary::-webkit-details-marker { display:none; }
+  #relay-phone .composer-menu { position:absolute; bottom:calc(100% + 8px); left:0; z-index:2; width:min(248px,calc(100vw - 48px)); padding:8px; display:grid; gap:4px; background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+  #relay-phone .composer-menu > button { text-align:left; }
+  #relay-phone .quick-emoji { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+  #relay-phone .quick-emoji button { padding:0; }
+  #relay-phone button,#relay-phone input { font:inherit; color:inherit; background:var(--surface); border:1px solid var(--line); border-radius:10px; min-height:44px; padding:7px 11px; }
+  #relay-phone .tool { display:grid; place-items:center; width:44px; padding:0; border:0; background:transparent; }
+  #relay-phone .tool-mark { display:grid; place-items:center; width:36px; height:36px; border-radius:8px; background:var(--bubble); }
+  #relay-phone .tool-mark svg { width:20px; height:20px; }
+  #relay-phone .send { background:var(--action); color:var(--on-action); border-color:transparent; }
+</style>
+<div id="relay-preview" class="viz-dotted-background">
+  <section id="relay-phone" aria-label="SPQR regular mode mockup">
+    <header>
+      <div class="agents" role="group" aria-label="Agents">
+        <div class="agent" role="img" aria-label="Codex"><i data-lucide="terminal" aria-hidden="true"></i><small aria-hidden="true">Codex</small></div>
+        <div class="agent active" role="img" aria-label="Claude, typing"><i data-lucide="asterisk" aria-hidden="true"></i><small aria-hidden="true">Claude</small></div>
+        <div class="agent" role="img" aria-label="Gemini"><i data-lucide="sparkles" aria-hidden="true"></i><small aria-hidden="true">Gemini</small></div>
+      </div>
+    </header>
+    <div class="chat">
+      <div class="timeline" aria-label="Group conversation">
+        <span class="imprint" aria-hidden="true">SPQR</span>
+        <div class="message mine"><small>Jimmy</small><div>Can you review the setup notes?</div></div>
+        <div class="message"><small>Codex</small><div>I found two steps that could be clearer. I’ll ask Claude for a second pass.</div></div>
+        <div class="event"><i data-lucide="corner-down-right" aria-hidden="true"></i>Codex assigned a task to Claude</div>
+        <small>Claude is typing…</small>
+      </div>
+      <nav class="tools" aria-label="Chat tools">
+        <button class="tool" type="button" aria-label="Task" data-tooltip="Task"><span class="tool-mark"><i data-lucide="clipboard-list" aria-hidden="true"></i></span></button>
+        <button class="tool" type="button" aria-label="Export" data-tooltip="Export"><span class="tool-mark"><i data-lucide="download" aria-hidden="true"></i></span></button>
+        <button class="tool" type="button" aria-label="Settings" data-tooltip="Settings"><span class="tool-mark"><i data-lucide="settings" aria-hidden="true"></i></span></button>
+        <button class="tool" type="button" aria-label="Your profile, Jimmy" data-tooltip="Profile"><span class="tool-mark" aria-hidden="true">J</span></button>
+      </nav>
+    </div>
+    <footer>
+      <div class="actions">
+        <details class="composer-options">
+          <summary aria-label="Message options">+</summary>
+          <div class="composer-menu" aria-label="Message options">
+            <button type="button">Add file</button>
+            <button type="button">Add image</button>
+            <button type="button">Switch profile</button>
+            <div class="quick-emoji" role="group" aria-label="Quick emoji">
+              <button type="button" aria-label="Thumbs up">👍</button>
+              <button type="button" aria-label="Thumbs down">👎</button>
+              <button type="button" aria-label="Heart">❤️</button>
+              <button type="button" aria-label="Party popper">🎉</button>
+            </div>
+          </div>
+        </details>
+        <input aria-label="Message" placeholder="Message the group">
+        <button class="send" type="button">Send</button>
+      </div>
+    </footer>
+  </section>
+  <label class="mode-preview"><input type="checkbox" id="relay-roman-preview"> Preview Roman rail</label>
+</div>
