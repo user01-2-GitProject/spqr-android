@@ -6,7 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -79,12 +79,17 @@ class SettingsStoreTest {
   @Test
   fun settings_persistAcrossStoreRecreation() = runTest {
     val file = File(tempFolder.root, "persist.preferences_pb")
-    val writerScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    val writer = createStore(file, writerScope)
-    writer.markWelcomeCompleted()
-    writer.setRomanMode(on = true, fromSettings = true)
-    writer.setVisibleAgents(setOf("claude", "codex"))
-    writerScope.cancel()
+    val writerJob = SupervisorJob()
+    val writerScope = CoroutineScope(writerJob + Dispatchers.IO)
+    try {
+      val writer = createStore(file, writerScope)
+      writer.markWelcomeCompleted()
+      writer.setRomanMode(on = true, fromSettings = true)
+      writer.setVisibleAgents(setOf("claude", "codex"))
+    } finally {
+      // Wait for DataStore to release the file before creating another store.
+      writerJob.cancelAndJoin()
+    }
 
     val reader = createStore(file, backgroundScope)
     val loaded = reader.settings.first()
