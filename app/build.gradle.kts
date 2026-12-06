@@ -2,13 +2,14 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
+  alias(libs.plugins.roborazzi)
 }
 
 android {
-  namespace = "com.example.spqrrelay"
+  namespace = "io.github.user012gitproject.spqr"
   compileSdk = 36
   defaultConfig {
-    applicationId = "com.example.spqrrelay"
+    applicationId = "io.github.user012gitproject.spqr"
     minSdk = 24
     targetSdk = 36
     versionCode = 1
@@ -17,7 +18,8 @@ android {
 
   buildTypes {
     release {
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
   }
@@ -35,6 +37,19 @@ android {
   packaging {
     resources {
       excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    }
+  }
+
+  lint {
+    warningsAsErrors = false
+    abortOnError = true
+    checkDependencies = true
+    baseline = file("lint-baseline.xml")
+  }
+
+  testOptions {
+    unitTests {
+      isIncludeAndroidResources = true
     }
   }
 }
@@ -68,8 +83,15 @@ dependencies {
   debugImplementation(libs.androidx.compose.ui.test.manifest)
 
   // Local tests: jUnit, coroutines, Android runner
+  testImplementation(composeBom)
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
+  testImplementation(libs.robolectric)
+  testImplementation(libs.roborazzi)
+  testImplementation(libs.roborazzi.compose)
+  testImplementation(libs.roborazzi.junit.rule)
+  testImplementation(libs.androidx.compose.ui.test.junit4)
+  testImplementation(libs.androidx.test.ext.junit)
 
   // Instrumented tests: jUnit rules and runners
   androidTestImplementation(libs.androidx.test.core)
@@ -81,4 +103,7 @@ dependencies {
   implementation(libs.androidx.navigation3.ui)
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+
+  // Serialization
+  implementation(libs.kotlinx.serialization.json)
 }

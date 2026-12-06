@@ -1,6 +1,6 @@
 # SPQR Android — implementation handoff
 
-Build a lightweight Android client for SPQR Bridge. Bring the agents already running on a computer into one group chat. The Android app uses Kotlin and Jetpack Compose. The Python bridge and agent CLIs stay on the computer. Use **SPQR** in the UI. The generated starter still uses the working name SPQR Relay.
+Build a lightweight Android client for SPQR Bridge. Bring the agents already running on a computer into one group chat. The Android app uses Kotlin and Jetpack Compose. The Python bridge and agent CLIs stay on the computer. Use **SPQR** in the UI.
 
 Start from the existing Google Empty Activity project in this directory. Use the [latest chat mockup](mockups/regular-chat.html) as a layout reference and build it with native Compose components. The sample names, icons, and messages illustrate the layout. Use fixture data for the first UI pass and label it as such until the bridge is connected.
 
