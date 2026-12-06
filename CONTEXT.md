@@ -16,7 +16,7 @@ If every eligible row is `REVIEW` or `BLOCKED`, stop and say which rows wait on 
 |---|---|---|---|---|
 | [01-starter-cleanup](stages/01-starter-cleanup/CONTEXT.md) | spqr-android | — | S | DONE |
 | [02-ci](stages/02-ci/CONTEXT.md) | spqr-android | 01 | S | DONE |
-| [03-domain-and-fixtures](stages/03-domain-and-fixtures/CONTEXT.md) | spqr-android | 01 | M | TODO |
+| [03-domain-and-fixtures](stages/03-domain-and-fixtures/CONTEXT.md) | spqr-android | 01 | M | DONE |
 | [04-preferences-and-theme](stages/04-preferences-and-theme/CONTEXT.md) | spqr-android | 01 | M | TODO |
 | [05-group-chat-screen](stages/05-group-chat-screen/CONTEXT.md) | spqr-android | 03, 04 | L | TODO |
 | [06-composer-menu](stages/06-composer-menu/CONTEXT.md) | spqr-android | 05 | M | TODO |
