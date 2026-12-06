@@ -1,4 +1,4 @@
-package com.example.spqrrelay.data
+package io.github.user012gitproject.spqr.data
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow

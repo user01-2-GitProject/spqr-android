@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.example.spqrrelay.ui.theme
+package io.github.user012gitproject.spqr.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -41,7 +41,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun SPQRRelayTheme(
+fun SpqrTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,

@@ -1,4 +1,4 @@
-package com.example.spqrrelay.ui.main
+package io.github.user012gitproject.spqr.ui.main
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,9 +23,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import com.example.spqrrelay.R
-import com.example.spqrrelay.data.DefaultDataRepository
-import com.example.spqrrelay.ui.theme.SPQRRelayTheme
+import io.github.user012gitproject.spqr.R
+import io.github.user012gitproject.spqr.data.DefaultDataRepository
+import io.github.user012gitproject.spqr.ui.theme.SpqrTheme
 
 @Composable
 fun MainScreen(
@@ -91,7 +91,7 @@ internal fun MainScreen(data: List<String>, modifier: Modifier = Modifier) {
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
   Text(
-    text = "Hello $name !",
+    text = "Hello $name!",
     modifier = modifier.padding(16.dp, 16.dp),
     style = MaterialTheme.typography.bodyLarge
   )
@@ -100,5 +100,5 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun MainScreenPreview() {
-  SPQRRelayTheme { MainScreen(listOf("Android")) }
+  SpqrTheme { MainScreen(listOf("Android")) }
 }

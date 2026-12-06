@@ -1,9 +1,9 @@
-package com.example.spqrrelay.ui.main
+package io.github.user012gitproject.spqr.ui.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.spqrrelay.data.DataRepository
-import com.example.spqrrelay.ui.main.MainScreenUiState.Success
+import io.github.user012gitproject.spqr.data.DataRepository
+import io.github.user012gitproject.spqr.ui.main.MainScreenUiState.Success
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch

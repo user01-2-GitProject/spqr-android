@@ -5,10 +5,10 @@ plugins {
 }
 
 android {
-  namespace = "com.example.spqrrelay"
+  namespace = "io.github.user012gitproject.spqr"
   compileSdk = 36
   defaultConfig {
-    applicationId = "com.example.spqrrelay"
+    applicationId = "io.github.user012gitproject.spqr"
     minSdk = 24
     targetSdk = 36
     versionCode = 1
@@ -17,7 +17,8 @@ android {
 
   buildTypes {
     release {
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
   }
@@ -81,4 +82,7 @@ dependencies {
   implementation(libs.androidx.navigation3.ui)
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+
+  // Serialization
+  implementation(libs.kotlinx.serialization.json)
 }

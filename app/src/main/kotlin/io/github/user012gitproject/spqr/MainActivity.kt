@@ -1,4 +1,4 @@
-package com.example.spqrrelay
+package io.github.user012gitproject.spqr
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,15 +8,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import com.example.spqrrelay.ui.theme.SPQRRelayTheme
+import io.github.user012gitproject.spqr.ui.theme.SpqrTheme
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
+    // Screens must apply Modifier.imePadding() / WindowInsets.ime themselves (edge-to-edge).
     enableEdgeToEdge()
     setContent {
-      SPQRRelayTheme { Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { MainNavigation() } }
+      SpqrTheme { Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { MainNavigation() } }
     }
   }
 }

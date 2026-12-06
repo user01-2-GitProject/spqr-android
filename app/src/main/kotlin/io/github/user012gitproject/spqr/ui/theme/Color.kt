@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.example.spqrrelay.ui.theme
+package io.github.user012gitproject.spqr.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
