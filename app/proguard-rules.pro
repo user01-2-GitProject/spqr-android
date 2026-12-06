@@ -1,0 +1,6 @@
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.**
+-keepclassmembers class kotlinx.serialization.json.** { *** Companion; }
+-keepclasseswithmembers class **$$serializer { *; }
+-keep,includedescriptorclasses class io.github.user012gitproject.spqr.**$$serializer { *; }
+-keepclassmembers class io.github.user012gitproject.spqr.** { *** Companion; kotlinx.serialization.KSerializer serializer(...); }
