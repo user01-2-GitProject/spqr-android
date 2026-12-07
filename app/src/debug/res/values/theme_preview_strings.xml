@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_preview_title">SPQR Theme Preview</string>
+    <string name="theme_preview_wordmark">SPQR</string>
+    <string name="theme_preview_note">Sample only. Compare both themes and check readability at your largest font size.</string>
+    <string name="theme_preview_regular">Regular</string>
+    <string name="theme_preview_roman">Roman</string>
+    <string name="theme_preview_light">Light</string>
+    <string name="theme_preview_dark">Dark</string>
+    <string name="theme_preview_agent_sample">Agent · Ready when you are.</string>
+    <string name="theme_preview_owner_sample">You · Let’s review the plan.</string>
+    <string name="theme_preview_close">Close preview</string>
+</resources>

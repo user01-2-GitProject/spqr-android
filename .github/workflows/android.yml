@@ -23,6 +23,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Build, unit tests, screenshot verify, lint
         run: ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:verifyRoborazziDebug :app:lintDebug --stacktrace
+      - name: Upload Android phone preview
+        uses: actions/upload-artifact@v7
+        with:
+          name: spqr-phone-preview
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload reports on failure
         if: failure()
         uses: actions/upload-artifact@v7
