@@ -22,7 +22,7 @@ If every eligible row is `REVIEW` or `BLOCKED`, stop and say which rows wait on 
 | [06-composer-menu](stages/06-composer-menu/CONTEXT.md) | spqr-android | 05 | M | TODO |
 | [07-task-picker](stages/07-task-picker/CONTEXT.md) | spqr-android | 05 | M | TODO |
 | [08-welcome-and-roman-intro](stages/08-welcome-and-roman-intro/CONTEXT.md) | spqr-android | 04, 05 | M | TODO |
-| [09-bridge-contract](stages/09-bridge-contract/CONTEXT.md) | spqr-android | 03 | M | TODO |
+| [09-bridge-contract](stages/09-bridge-contract/CONTEXT.md) | spqr-android | 03 | M | REVIEW |
 | [10-bridge-phone-door](stages/10-bridge-phone-door/CONTEXT.md) | **SPQR-bridge** | 09 | L | TODO |
 | [11-pairing-and-real-client](stages/11-pairing-and-real-client/CONTEXT.md) | spqr-android | 09 | L | TODO |
 | [12-connection-resilience](stages/12-connection-resilience/CONTEXT.md) | spqr-android | 11 | M | TODO |

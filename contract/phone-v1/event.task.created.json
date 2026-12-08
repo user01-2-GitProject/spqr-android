@@ -1,0 +1,25 @@
+{
+  "seq": 4,
+  "type": "task.created",
+  "at": "2026-12-05T22:41:40.123Z",
+  "data": {
+    "task": {
+      "id": "t_1",
+      "number": 12,
+      "general": "claude",
+      "legionaries": [
+        "codex"
+      ],
+      "preset_id": "review",
+      "preset_label": "Review",
+      "personality": "off",
+      "state": "queued",
+      "parent_task_id": null
+    },
+    "assigned_by": {
+      "kind": "owner",
+      "name": "Jimmy",
+      "device_id": "dev_fixture"
+    }
+  }
+}

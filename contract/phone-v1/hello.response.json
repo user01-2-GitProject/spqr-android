@@ -1,0 +1,8 @@
+{
+  "bridge_id": "br_fixture",
+  "bridge_name": "Example desktop",
+  "protocols": [
+    "phone/v1"
+  ],
+  "fingerprint": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+}

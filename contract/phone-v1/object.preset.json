@@ -1,0 +1,5 @@
+{
+  "id": "review",
+  "label": "Review",
+  "access": "read_only"
+}

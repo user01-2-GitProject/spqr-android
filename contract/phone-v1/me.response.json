@@ -1,0 +1,7 @@
+{
+  "device_id": "dev_fixture",
+  "device_name": "Example phone",
+  "bridge_id": "br_fixture",
+  "bridge_name": "Example desktop",
+  "paired_at": "2026-12-05T22:41:40.123Z"
+}

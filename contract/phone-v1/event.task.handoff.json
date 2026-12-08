@@ -1,0 +1,12 @@
+{
+  "seq": 6,
+  "type": "task.handoff",
+  "at": "2026-12-05T22:41:40.123Z",
+  "data": {
+    "task_id": "t_1",
+    "child_task_id": "t_2",
+    "from": "claude",
+    "to": "codex",
+    "summary": "Review fixture notes"
+  }
+}

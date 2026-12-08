@@ -1,0 +1,10 @@
+{
+  "seq": 5,
+  "type": "task.status",
+  "at": "2026-12-05T22:41:40.123Z",
+  "data": {
+    "task_id": "t_1",
+    "state": "running",
+    "detail": null
+  }
+}

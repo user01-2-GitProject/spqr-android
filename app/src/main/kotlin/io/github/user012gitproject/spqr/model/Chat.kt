@@ -28,6 +28,7 @@ data class ChatMessage(
   val mentions: List<AgentId> = emptyList(),
   val attachments: List<Attachment> = emptyList(),
   val delivery: Delivery = Delivery.Sent,
+  val remoteOwnerName: String? = null,
 )
 
 sealed interface TimelineItem {

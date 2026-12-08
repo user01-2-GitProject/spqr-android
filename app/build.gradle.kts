@@ -48,6 +48,8 @@ android {
     baseline = file("lint-baseline.xml")
   }
 
+  sourceSets["test"].resources.srcDir("$rootDir/contract")
+
   testOptions {
     unitTests {
       isIncludeAndroidResources = true

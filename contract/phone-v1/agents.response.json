@@ -1,0 +1,12 @@
+{
+  "agents": [
+    {
+      "id": "claude",
+      "display_name": "Claude",
+      "icon": "asterisk",
+      "status": "working",
+      "current_task_id": "t_1",
+      "enabled": true
+    }
+  ]
+}
