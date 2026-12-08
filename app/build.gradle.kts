@@ -8,6 +8,7 @@ plugins {
 android {
   namespace = "io.github.user012gitproject.spqr"
   compileSdk = 37
+  compileSdkMinor = 1
   defaultConfig {
     applicationId = "io.github.user012gitproject.spqr"
     minSdk = 24
