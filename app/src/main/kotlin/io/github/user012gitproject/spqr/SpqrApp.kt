@@ -12,6 +12,6 @@ class SpqrApp : Application() {
 
   override fun onCreate() {
     super.onCreate()
-    container = AppContainer(appScope)
+    container = AppContainer(this, appScope)
   }
 }

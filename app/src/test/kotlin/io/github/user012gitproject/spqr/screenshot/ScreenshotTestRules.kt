@@ -20,6 +20,7 @@ enum class ShotVariant(val suffix: String) {
 
 fun ComposeContentTestRule.captureVariants(
   name: String,
+  roman: Boolean = false,
   content: @Composable () -> Unit,
 ) {
   var activeVariant by mutableStateOf(ShotVariant.Light)
@@ -32,7 +33,7 @@ fun ComposeContentTestRule.captureVariants(
         baseDensity
       }
     CompositionLocalProvider(LocalDensity provides density) {
-      SpqrTheme(darkTheme = activeVariant == ShotVariant.Dark) {
+      SpqrTheme(roman = roman, darkTheme = activeVariant == ShotVariant.Dark) {
         content()
       }
     }
