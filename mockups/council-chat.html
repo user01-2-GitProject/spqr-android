@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>SPQR · Council chat prototype</title>
+<style>
+@font-face{font-family:Cinzel;src:url(../app/src/main/res/font/cinzel_variable.ttf) format("truetype");font-weight:400 900;font-display:swap}
+*{box-sizing:border-box}
+:root{font:16px/1.45 system-ui,sans-serif;background:#101319;color:#e7eaf0}
+body{margin:0}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent,#a9c7ff);outline-offset:2px}
+button:disabled{cursor:default;opacity:.56}
+.shell{--bg:#15171b;--ink:#e6e7ed;--muted:#b7beca;--panel:#242831;--line:#444852;--accent:#afc7ff;--mine:#283c62;--button:#afc7ff;--button-ink:#142949;
+max-width:32rem;margin:auto;min-height:100dvh;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;position:relative;border-inline:1px solid var(--line)}
+.shell[data-style=roman]{--bg:#1a0709;--ink:#f4eee4;--muted:#ceb7a0;--panel:#2e1013;--line:#633339;--accent:#e7cb72;--mine:#421720;--button:#e7cb72;--button-ink:#221007;background:radial-gradient(ellipse at 45% -5%,#3c1217 0,transparent 49%),var(--bg)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;padding:.85rem .95rem .72rem;border-bottom:1px solid var(--line)}
+.brand{line-height:1;font-size:1.45rem;font-weight:780;letter-spacing:.13em;margin:0}
+[data-style=roman] .brand,[data-style=roman] .watermark{font-family:Cinzel,Georgia,serif;font-weight:600}
+.kicker,.context{font-size:.69rem;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:0}
+.theme-toggle,.tool,.icon,.portrait,.sheet-close,.pick{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:.7rem;min-height:48px;min-width:48px}
+.theme-toggle{padding:.35rem .7rem;font-size:.8rem}
+.theme-toggle[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.roster-bar{min-width:0;padding:.75rem .9rem .65rem;border-bottom:1px solid var(--line)}
+.roster-title{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.35rem;margin:0 0 .5rem}
+.sample{border:1px solid var(--line);border-radius:1rem;font-size:.7rem;padding:.12rem .48rem;color:var(--muted)}
+.roster{display:flex;gap:.38rem;overflow:auto;padding:3px;scrollbar-color:var(--line) transparent}
+.portrait{flex:0 0 4.25rem;display:grid;justify-items:center;align-content:center;min-height:4.1rem;padding:.23rem .2rem;font-size:.7rem;line-height:1.35}
+.portrait[data-working=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.figure{width:1.6rem;height:1.45rem;fill:currentColor;color:var(--muted)}
+.portrait[data-working=true] .figure{color:var(--accent)}
+[data-style=regular] .figure{display:none}
+[data-style=roman] .initial{display:none}
+.initial{font-size:1rem;font-weight:800}
+.status{font-size:.64rem;color:var(--muted)}
+.work{min-width:0;display:grid;grid-template-columns:3.35rem minmax(0,1fr);min-height:26rem;position:relative;isolation:isolate}
+.rail{align-self:center;display:grid;gap:.32rem;padding:.2rem .15rem;position:relative}
+.tool,.icon{padding:0;display:grid;place-items:center;text-decoration:none}
+.tool svg,.icon svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.55;fill:none}
+.rail::after{content:"";position:absolute;right:-.25rem;top:1rem;bottom:1rem;border-right:1px solid var(--line)}
+[data-style=roman] .rail::after{border-color:var(--accent);opacity:.67}
+[data-style=roman] .rail::before{content:"";width:8px;height:12px;background:var(--accent);clip-path:polygon(50% 0,100% 65%,50% 100%,0 65%);position:absolute;right:-.48rem;top:.35rem}
+.timeline{min-width:0;padding:.9rem .95rem .95rem 1rem;align-self:start;position:relative}
+.watermark{position:absolute;z-index:-1;top:44%;left:50%;transform:translate(-50%,-50%);font-size:clamp(3rem,13vw,5.7rem);letter-spacing:.08em;opacity:.06;pointer-events:none}
+.day{text-align:center;color:var(--muted);font-size:.74rem;margin:0 0 1.15rem}
+.message{max-width:91%;margin:0 0 1rem}
+.message.mine{margin-left:auto}
+.who{font-size:.73rem;color:var(--muted);margin:0 0 .18rem;padding-inline:.45rem}
+.mine .who{text-align:right}
+.bubble{margin:0;padding:.62rem .73rem;background:var(--panel);border:1px solid var(--line);border-radius:.8rem .8rem .8rem .2rem;overflow-wrap:anywhere}
+.mine .bubble{background:var(--mine);border-radius:.8rem .8rem .2rem .8rem}
+.handoff{margin:.3rem 0 1rem;padding:.45rem .6rem .45rem .77rem;border-left:2px solid var(--accent);font-size:.84rem}
+.handoff b{color:var(--accent)}
+.typing{color:var(--muted);font-size:.78rem;margin:.55rem 0 0}
+.composer{display:flex;align-items:center;gap:.42rem;padding:.62rem .8rem calc(.62rem + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg);position:sticky;bottom:0}
+.composer input{min-width:0;flex:1;border:1px solid var(--line);border-radius:.7rem;background:var(--panel);color:var(--ink);min-height:48px;padding:.4rem .6rem}
+.primary{min-height:48px;padding:.35rem .8rem;background:var(--button);color:var(--button-ink);font-weight:750;border:0;border-radius:.65rem}
+.sheet{width:min(95vw,30rem);max-height:86dvh;overflow:auto;border-radius:1rem;border:1px solid var(--line);padding:1rem;background:var(--bg);color:var(--ink)}
+.sheet::backdrop{background:rgb(0 0 0/.66)}
+.sheet h2{font-size:1.2rem;margin:.2rem 0 .35rem}
+.sheet p{color:var(--muted);margin:.2rem 0 .8rem}
+.sheet-top{display:flex;justify-content:space-between;gap:1rem;align-items:start}
+.sheet-close{padding:.3rem .65rem}
+.picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.7rem 0 1rem}
+.pick{padding:.45rem;text-align:left;overflow-wrap:anywhere}
+.pick strong,.pick small{display:block}
+.pick[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.pick[data-role=Legionary]{border-style:dashed}
+.choices{display:flex;gap:.4rem;flex-wrap:wrap}
+.selects{display:flex;gap:.35rem;flex-wrap:wrap}
+@media(min-width:550px){body{padding:1.5rem .5rem}.shell{min-height:calc(100dvh - 3rem);border:1px solid var(--line);border-radius:1.15rem;overflow:clip;box-shadow:0 1.5rem 4rem #0008}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<symbol id="bust" viewBox="0 0 32 28"><path d="M4 26v-3l5-4 4-1v-3l-2-4V6l2-3 5-1 3 3v4l2 3-2 1v3l-3 2 5 2 5 4v2z"/><path d="M8 26h17v2H8z" opacity=".5"/></symbol>
+<symbol id="bust-laurel" viewBox="0 0 32 28"><path d="M4 26v-3l6-4 3-1v-4l-2-4 1-5 3-3 5 1 2 3v4l2 2-2 2v3l-3 2 6 3 3 4z"/><path d="m10 11-3-5 4 2-1-6 4 3 2-4 2 3 4-2-1 5-4-1-4 2-2 4z" opacity=".75"/></symbol>
+<symbol id="bust-helm" viewBox="0 0 32 28"><path d="M4 26v-3l8-4v-4l-3-3V8l3-3 7-1 4 5v3l2 2-3 2v3l5 3 1 4z"/><path d="M8 11 7 8l2-4 5-3 5 1 3 4-4-2-5 3-1 4zm11 0h4l-1 6h-2z" opacity=".7"/></symbol>
+<symbol id="bust-scroll" viewBox="0 0 32 28"><path d="M5 26v-4l7-4v-4L9 11V7l3-4 6-1 4 3v5l3 3-3 1-1 4 6 4v4z"/><path d="m22 22 5-6 3 2-4 7z" opacity=".65"/></symbol>
+<symbol id="bust-hood" viewBox="0 0 32 28"><path d="M3 26V22l5-5 1-8 3-5 4-3 5 3 3 5 1 8 4 5v4z"/><path d="m13 7 4-3 4 3 1 5-4 4-4-2-2-3z" fill="var(--panel)" opacity=".65"/></symbol>
+<symbol id="bust-braid" viewBox="0 0 32 28"><path d="M5 26v-4l7-4v-3l-2-4V7l4-4 5-1 4 4v5l2 2-3 2v3l5 4v4z"/><path d="m12 7-5 2 2 4-2 2 2 3-1 4 4-2 2-4-2-2z" opacity=".66"/></symbol>
+<symbol id="bust-beard" viewBox="0 0 32 28"><path d="M4 26v-4l8-4v-3l-3-4 1-6 3-3h6l4 3v5l2 3-3 1 1 3-3 3 6 2 2 4z"/><path d="m14 14 3 1 4-1-2 5-4-1z" fill="var(--panel)" opacity=".55"/></symbol>
+<symbol id="task" viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="15" rx="2"/><path d="M9 5V3h6v2m-6 8 2 2 4-4"/></symbol>
+<symbol id="export" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+<main class="shell" data-style="regular">
+  <header class="top"><div><p class="kicker">Bridge · Local preview</p><h1 class="brand">SPQR</h1></div><button type="button" class="theme-toggle" aria-pressed="false">Roman mode</button></header>
+  <section class="roster-bar" aria-label="Agents"><div class="roster-title"><p class="context" id="roster-heading">Group chat</p><span class="sample">Sample data</span></div><div class="roster" id="roster" tabindex="0" aria-label="Agent portraits"></div></section>
+  <div class="work">
+    <nav class="rail" aria-label="Chat tools">
+      <button class="tool" type="button" data-panel="Task" aria-label="Task"><svg aria-hidden="true"><use href="#task"/></svg></button>
+      <button class="tool" type="button" data-panel="Export" aria-label="Export"><svg aria-hidden="true"><use href="#export"/></svg></button>
+      <button class="tool" type="button" data-panel="Settings" aria-label="Settings"><svg aria-hidden="true"><use href="#settings"/></svg></button>
+      <button class="tool" type="button" data-panel="Profile" aria-label="Profile"><svg aria-hidden="true"><use href="#profile"/></svg></button>
+    </nav>
+    <section class="timeline" aria-label="Conversation"><span class="watermark" aria-hidden="true">SPQR</span><p class="day">Today · SPQR Bridge</p><div id="messages" role="log" aria-live="polite">
+      <article class="message mine"><p class="who">Jimmy</p><p class="bubble">Can we get the phone preview ready for the crew?</p></article>
+      <article class="message"><p class="who">Codex</p><p class="bubble">The build is green. I’ll ask Claude to check the review steps.</p></article>
+      <p class="handoff"><b data-task-number>Task 12</b><br>Codex handed the phone review checklist to Claude.</p>
+      <article class="message"><p class="who">Gemini</p><p class="bubble">I’ll check that the task picker still fits with large text.</p></article>
+    </div><p class="typing">Claude is typing…</p></section>
+  </div>
+  <form class="composer"><button class="icon" type="button" data-panel="Add to message" aria-label="Add to message"><svg aria-hidden="true"><use href="#plus"/></svg></button><input aria-label="Message the group" placeholder="Message the group" maxlength="300"><button class="primary" id="send" disabled>Send</button></form>
+  <dialog class="sheet" aria-labelledby="sheet-title"><div class="sheet-top"><h2 id="sheet-title"></h2><form method="dialog"><button class="sheet-close">Close</button></form></div><div id="sheet-content"></div></dialog>
+</main>
+<script>
+const shell = document.querySelector('.shell'), roster = document.querySelector('#roster');
+const dialog = document.querySelector('dialog'), sheet = document.querySelector('#sheet-content');
+const toggle = document.querySelector('.theme-toggle'), messages = document.querySelector('#messages');
+const input = document.querySelector('input'), send = document.querySelector('#send');
+const agents = [['Codex','Idle'],['Claude','Typing'],['Gemini','Idle'],['Hermes','Idle'],['Pi','Idle'],['Muse','Offline'],['Jules','Idle']];
+let general = '', legionaries = new Set();
+function text(tag,value,cls){const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;}
+function button(label,fn,cls='sheet-close'){const b=text('button',label,cls);b.type='button';b.addEventListener('click',fn);return b;}
+function mode(roman){shell.dataset.style=roman?'roman':'regular';toggle.setAttribute('aria-pressed',roman);document.querySelector('[data-task-number]').textContent=roman?'Task XII':'Task 12';document.querySelector('#roster-heading').textContent=roman?'Council chat':'Group chat';}
+toggle.addEventListener('click',()=>mode(shell.dataset.style!=='roman'));
+function open(title){document.querySelector('#sheet-title').textContent=title;sheet.replaceChildren();dialog.showModal();}
+function addMessage(value){const a=text('article','','message mine');a.append(text('p','Jimmy','who'),text('p',value,'bubble'));messages.append(a);a.scrollIntoView({block:'nearest'});}
+function drawPicker(focus){
+  sheet.replaceChildren(text('p','Select a General first, then tap other available agents to add or remove Legionaries.'));
+  const grid=text('div','','picker');
+  for(const [name,status] of agents){
+    const role=name===general?'General':legionaries.has(name)?'Legionary':'';
+    const b=button('',()=>{if(!general){general=name;}else if(general===name){general='';legionaries.clear();}else if(!legionaries.delete(name)){legionaries.add(name);}drawPicker(name);},'pick');
+    b.append(text('strong',name),text('small',role||status));b.dataset.agent=name;b.dataset.role=role;
+    b.setAttribute('aria-pressed',Boolean(role));b.disabled=status==='Offline';grid.append(b);
+  }
+  const start=button('Assign sample task',()=>{const row=text('p','','handoff');row.append(text('b','Task assigned'),document.createElement('br'),document.createTextNode('Jimmy assigned '+general+(legionaries.size?' with '+[...legionaries].join(', '):'')+'. Prototype only.'));messages.append(row);dialog.close();row.scrollIntoView({block:'nearest'});},'primary');
+  start.disabled=!general;sheet.append(grid,start);
+  if(focus)grid.querySelector('[data-agent="'+focus+'"]')?.focus();
+}
+const busts=['bust','bust-laurel','bust-helm','bust-scroll','bust-hood','bust-braid','bust-beard'];
+for(const [index,[name,status]] of agents.entries()){
+  const b=button('',()=>{open(name);sheet.append(text('p','Sample status: '+status+'.'));},'portrait');
+  b.dataset.working=status==='Typing';b.setAttribute('aria-label',name+', '+status);
+  b.innerHTML='<svg class="figure" aria-hidden="true"><use href="#'+busts[index]+'"/></svg>';b.append(text('span',name[0],'initial'),text('strong',name),text('span',status,'status'));roster.append(b);
+}
+for(const el of document.querySelectorAll('[data-panel]'))el.addEventListener('click',()=>{
+  const title=el.dataset.panel;open(title);
+  if(title==='Task'){general='';legionaries.clear();drawPicker();return;}
+  if(title==='Settings'){sheet.append(text('p','Bridge: not connected. Theme changes here affect only the prototype.'),button('Switch Regular / Roman',()=>mode(shell.dataset.style!=='roman')));return;}
+  if(title==='Add to message'){const buttons=text('div','','choices');for(const emoji of ['👍','👎','❤️','🎉'])buttons.append(button(emoji,()=>{input.value+=emoji;send.disabled=false;dialog.close();input.focus();}));sheet.append(text('p','Quick emoji preview. File, image, and account actions are not connected.'),buttons);return;}
+  sheet.append(text('p',title==='Export'?'Export is not connected in this visual prototype.':'Jimmy · Sample identity. Profile changes are not connected.'));
+});
+input.addEventListener('input',()=>send.disabled=!input.value.trim());
+document.querySelector('.composer').addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;input.value='';send.disabled=true;addMessage(value);});
+</script>
+</body>
+</html>
