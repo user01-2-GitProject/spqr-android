@@ -9,6 +9,7 @@ import io.github.user012gitproject.spqr.model.BridgeEvent
 import io.github.user012gitproject.spqr.model.ChatMessage
 import io.github.user012gitproject.spqr.model.ConnectionState
 import io.github.user012gitproject.spqr.model.Delivery
+import io.github.user012gitproject.spqr.model.OutgoingAttachment
 import io.github.user012gitproject.spqr.model.Personality
 import io.github.user012gitproject.spqr.model.Task
 import io.github.user012gitproject.spqr.model.TaskPreset
@@ -96,6 +97,7 @@ class FixtureBridgeClient(
     text: String,
     mentions: List<AgentId>,
     replyToId: String?,
+    attachments: List<OutgoingAttachment>,
   ): ChatMessage {
     if (text.contains("fail", ignoreCase = true)) {
       throw BridgeException("network", "Sample failure")
@@ -111,6 +113,7 @@ class FixtureBridgeClient(
         sentAt = clock.now(),
         replyToId = replyToId,
         mentions = mentions,
+        attachments = attachments.mapIndexed { index, attachment -> attachment.preview("$clientMsgId-$index") },
         delivery = Delivery.Sent,
       )
     _events.emit(BridgeEvent.MessageCreated(msgSeq, sentMessage))

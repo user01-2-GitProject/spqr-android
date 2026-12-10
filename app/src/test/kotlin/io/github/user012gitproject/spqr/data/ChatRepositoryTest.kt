@@ -142,6 +142,7 @@ private class FakeBridgeClient(private val clock: Clock) : BridgeClient {
     text: String,
     mentions: List<AgentId>,
     replyToId: String?,
+    attachments: List<io.github.user012gitproject.spqr.model.OutgoingAttachment>,
   ): ChatMessage {
     lastMentions = mentions
     if (shouldFail) throw BridgeException("network", "boom")

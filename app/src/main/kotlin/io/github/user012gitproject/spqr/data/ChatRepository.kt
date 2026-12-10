@@ -9,17 +9,21 @@ import io.github.user012gitproject.spqr.model.BridgeEvent
 import io.github.user012gitproject.spqr.model.ChatMessage
 import io.github.user012gitproject.spqr.model.ConnectionState
 import io.github.user012gitproject.spqr.model.Delivery
+import io.github.user012gitproject.spqr.model.OutgoingAttachment
 import io.github.user012gitproject.spqr.model.Personality
 import io.github.user012gitproject.spqr.model.TaskEventKind
 import io.github.user012gitproject.spqr.model.TimelineItem
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 
 class ChatRepository(
@@ -32,6 +36,9 @@ class ChatRepository(
   private val seenSeqs = HashSet<Long>()
   private val taskNumbers = HashMap<String, Int>()
   private var collectorJob: Job? = null
+  private val startLock = Mutex()
+  private var started = false
+  private val pendingAttachments = HashMap<String, List<OutgoingAttachment>>()
 
   var lastSeq: Long = 0L
     private set
@@ -43,12 +50,14 @@ class ChatRepository(
   val agents: StateFlow<List<Agent>> = _agents.asStateFlow()
 
   val connection: StateFlow<ConnectionState> get() = bridge.connection
+  suspend fun presets() = bridge.presets()
 
-  suspend fun start() {
+  suspend fun start() = startLock.withLock {
+    if (started) return@withLock
     synchronized(stateLock) {
       if (collectorJob == null) {
         collectorJob =
-          scope.launch {
+          scope.launch(start = CoroutineStart.UNDISPATCHED) {
             bridge.events.collect { event -> applyEvent(event) }
           }
       }
@@ -59,9 +68,14 @@ class ChatRepository(
       _agents.value = loadedAgents
     }
     bridge.history(lastSeq).forEach { applyEvent(it) }
+    started = true
   }
 
-  suspend fun send(text: String, replyToId: String? = null) {
+  suspend fun send(
+    text: String,
+    replyToId: String? = null,
+    attachments: List<OutgoingAttachment> = emptyList(),
+  ) {
     val clientMsgId = ids()
     val mentions = parseMentions(text)
     val pending =
@@ -74,9 +88,11 @@ class ChatRepository(
         sentAt = clock.now(),
         replyToId = replyToId,
         mentions = mentions,
+        attachments = attachments.mapIndexed { index, attachment -> attachment.preview("$clientMsgId-$index") },
         delivery = Delivery.Pending,
       )
     synchronized(stateLock) {
+      if (attachments.isNotEmpty()) pendingAttachments[clientMsgId] = attachments
       _timeline.value = _timeline.value + TimelineItem.Message(pending)
     }
     deliverMessage(clientMsgId, text, mentions, replyToId)
@@ -88,10 +104,9 @@ class ChatRepository(
         _timeline.value
           .filterIsInstance<TimelineItem.Message>()
           .map { it.message }
-          .firstOrNull { it.clientMsgId == clientMsgId }
+          .firstOrNull { it.clientMsgId == clientMsgId && it.delivery == Delivery.Failed }
+          ?.also { updateMessageByClientId(clientMsgId) { it.copy(delivery = Delivery.Pending) } }
       } ?: return
-
-    updateMessageByClientId(clientMsgId) { it.copy(delivery = Delivery.Pending) }
     deliverMessage(clientMsgId, existing.text, existing.mentions, existing.replyToId)
   }
 
@@ -111,18 +126,22 @@ class ChatRepository(
     replyToId: String?,
   ) {
     try {
-      val sent = bridge.sendMessage(clientMsgId, text, mentions, replyToId)
+      val attachments = synchronized(stateLock) { pendingAttachments[clientMsgId].orEmpty() }
+      val sent = bridge.sendMessage(clientMsgId, text, mentions, replyToId, attachments)
       synchronized(stateLock) {
         if (sent.seq != null) {
           seenSeqs.add(sent.seq)
           lastSeq = maxOf(lastSeq, sent.seq)
         }
+        pendingAttachments.remove(clientMsgId)
         upsertMessageLocked(sent)
       }
     } catch (e: CancellationException) {
       throw e
     } catch (_: Exception) {
-      updateMessageByClientId(clientMsgId) { it.copy(delivery = Delivery.Failed) }
+      updateMessageByClientId(clientMsgId) {
+        if (it.delivery == Delivery.Pending) it.copy(delivery = Delivery.Failed) else it
+      }
     }
   }
 

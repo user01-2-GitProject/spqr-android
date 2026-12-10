@@ -5,6 +5,7 @@ import io.github.user012gitproject.spqr.model.AgentId
 import io.github.user012gitproject.spqr.model.BridgeEvent
 import io.github.user012gitproject.spqr.model.ChatMessage
 import io.github.user012gitproject.spqr.model.ConnectionState
+import io.github.user012gitproject.spqr.model.OutgoingAttachment
 import io.github.user012gitproject.spqr.model.Personality
 import io.github.user012gitproject.spqr.model.Task
 import io.github.user012gitproject.spqr.model.TaskPreset
@@ -36,6 +37,7 @@ interface BridgeClient {
     text: String,
     mentions: List<AgentId>,
     replyToId: String?,
+    attachments: List<OutgoingAttachment> = emptyList(),
   ): ChatMessage
 
   suspend fun assignTask(
