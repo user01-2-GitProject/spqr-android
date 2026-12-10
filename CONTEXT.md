@@ -18,9 +18,9 @@ If every eligible row is `REVIEW` or `BLOCKED`, stop and say which rows wait on 
 | [02-ci](stages/02-ci/CONTEXT.md) | spqr-android | 01 | S | DONE |
 | [03-domain-and-fixtures](stages/03-domain-and-fixtures/CONTEXT.md) | spqr-android | 01 | M | DONE |
 | [04-preferences-and-theme](stages/04-preferences-and-theme/CONTEXT.md) | spqr-android | 01 | M | REVIEW |
-| [05-group-chat-screen](stages/05-group-chat-screen/CONTEXT.md) | spqr-android | 03, 04 | L | TODO |
-| [06-composer-menu](stages/06-composer-menu/CONTEXT.md) | spqr-android | 05 | M | TODO |
-| [07-task-picker](stages/07-task-picker/CONTEXT.md) | spqr-android | 05 | M | TODO |
+| [05-group-chat-screen](stages/05-group-chat-screen/CONTEXT.md) | spqr-android | 03, 04 | L | REVIEW |
+| [06-composer-menu](stages/06-composer-menu/CONTEXT.md) | spqr-android | 05 | M | REVIEW |
+| [07-task-picker](stages/07-task-picker/CONTEXT.md) | spqr-android | 05 | M | REVIEW |
 | [08-welcome-and-roman-intro](stages/08-welcome-and-roman-intro/CONTEXT.md) | spqr-android | 04, 05 | M | TODO |
 | [09-bridge-contract](stages/09-bridge-contract/CONTEXT.md) | spqr-android | 03 | M | TODO |
 | [10-bridge-phone-door](stages/10-bridge-phone-door/CONTEXT.md) | **SPQR-bridge** | 09 | L | TODO |

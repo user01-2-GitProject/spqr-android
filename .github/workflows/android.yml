@@ -22,7 +22,7 @@ jobs:
       - uses: gradle/actions/wrapper-validation@v6
       - uses: gradle/actions/setup-gradle@v6
       - name: Build, unit tests, screenshot verify, lint
-        run: ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:verifyRoborazziDebug :app:lintDebug --stacktrace
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:verifyRoborazziDebug :app:lintDebug --stacktrace
       - name: Upload reports on failure
         if: failure()
         uses: actions/upload-artifact@v7
@@ -31,3 +31,9 @@ jobs:
           path: |
             app/build/reports/
             app/build/outputs/roborazzi/
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: spqr-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
