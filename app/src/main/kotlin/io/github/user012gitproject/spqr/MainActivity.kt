@@ -19,12 +19,12 @@ class MainActivity : ComponentActivity() {
 
     // Screens must apply Modifier.imePadding() / WindowInsets.ime themselves (edge-to-edge).
     enableEdgeToEdge()
-    val settingsFlow = (application as SpqrApp).container.settings.settings
+    val container = (application as SpqrApp).container
     setContent {
-      val settings by settingsFlow.collectAsStateWithLifecycle(initialValue = AppSettings())
+      val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
       SpqrTheme(roman = settings.romanMode) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-          MainNavigation()
+          MainNavigation(container, settings)
         }
       }
     }

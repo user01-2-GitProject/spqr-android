@@ -11,7 +11,7 @@ Scan a QR code to pair with SPQR Bridge. Chat, assign tasks, and see agents hand
 ## Try the theme preview on an Android phone
 
 Open a successful [Android Actions run](https://github.com/user01-2-GitProject/spqr-android/actions/workflows/android.yml),
-download the **spqr-phone-preview** artifact, and extract `app-debug.apk`.
+download the **spqr-debug-apk** artifact, and extract `app-debug.apk`.
 Install it on an Android device you control, or run `adb install -r app-debug.apk`
 from a connected computer. The artifact expires after seven days.
 

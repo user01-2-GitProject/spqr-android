@@ -1,27 +1,13 @@
 package io.github.user012gitproject.spqr
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.ui.NavDisplay
-import io.github.user012gitproject.spqr.ui.main.MainScreen
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.user012gitproject.spqr.data.AppSettings
+import io.github.user012gitproject.spqr.ui.chat.ChatScreen
+import io.github.user012gitproject.spqr.ui.chat.ChatViewModel
 
 @Composable
-fun MainNavigation() {
-  val backStack = rememberNavBackStack(Main)
-
-  NavDisplay(
-    backStack = backStack,
-    onBack = { backStack.removeLastOrNull() },
-    entryProvider =
-      entryProvider {
-        entry<Main> {
-          MainScreen(onItemClick = { navKey -> backStack.add(navKey) })
-        }
-      },
-  )
+fun MainNavigation(container: AppContainer, settings: AppSettings) {
+  val chat = viewModel { ChatViewModel(container.chat, container.settings, container.appScope) }
+  ChatScreen(chat, settings)
 }

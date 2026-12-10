@@ -15,6 +15,15 @@ data class Attachment(
   val sizeBytes: Long,
 )
 
+data class OutgoingAttachment(
+  val uri: String,
+  val fileName: String,
+  val mimeType: String,
+  val sizeBytes: Long,
+) {
+  fun preview(id: String) = Attachment(id, fileName, mimeType, sizeBytes)
+}
+
 enum class Delivery { Pending, Sent, Failed }
 
 data class ChatMessage(
@@ -34,7 +43,7 @@ sealed interface TimelineItem {
   val key: String
 
   data class Message(val message: ChatMessage) : TimelineItem {
-    override val key = message.id
+    override val key = message.clientMsgId?.let { "local-$it" } ?: message.id
   }
 
   data class TaskEvent(
