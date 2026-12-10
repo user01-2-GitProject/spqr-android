@@ -168,7 +168,17 @@ fun ChatScreen(viewModel: ChatViewModel, settings: AppSettings) {
     AlertDialog(
       onDismissRequest = { agentId = null },
       title = { Text(selected.displayName) },
-      text = { Text(agentStatus(selected.status)) },
+      text = {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text(agentStatus(selected.status))
+          val task = timeline.filterIsInstance<TimelineItem.TaskEvent>()
+            .lastOrNull { it.taskId == selected.currentTaskId && it.taskNumber > 0 }
+          if (task != null) {
+            val number = if (settings.romanMode) task.taskNumber.toRoman() else task.taskNumber.toString()
+            Text(stringResource(R.string.current_task, number))
+          }
+        }
+      },
       confirmButton = {
         TextButton(onClick = { viewModel.mention(selected.id.value); agentId = null }) {
           Text(stringResource(R.string.mention_agent))
@@ -234,8 +244,13 @@ private fun AgentPortrait(agent: Agent, onClick: () -> Unit) {
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.Center,
     ) {
-      Text(agent.displayName.take(1), Modifier.clearAndSetSemantics { },
-        style = MaterialTheme.typography.titleMedium)
+      val mark = when (agent.iconKey) {
+        "terminal" -> ">_"
+        "asterisk" -> "✳"
+        "sparkles" -> "✦"
+        else -> agent.displayName.take(1)
+      }
+      Text(mark, Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.titleMedium)
       Text(agent.displayName, style = MaterialTheme.typography.labelSmall)
     }
   }

@@ -8,7 +8,7 @@ import io.github.user012gitproject.spqr.data.SettingsStore
 import kotlinx.coroutines.CoroutineScope
 import kotlin.time.Clock
 
-class AppContainer(context: Context, appScope: CoroutineScope) {
+class AppContainer(context: Context, val appScope: CoroutineScope) {
   val settings: SettingsStore = SettingsStore(context)
   val bridge: BridgeClient = FixtureBridgeClient(appScope, Clock.System)
   val chat: ChatRepository = ChatRepository(bridge, appScope)

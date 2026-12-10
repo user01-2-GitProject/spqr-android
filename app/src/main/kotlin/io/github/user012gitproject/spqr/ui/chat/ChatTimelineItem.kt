@@ -6,7 +6,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import android.text.format.Formatter
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -50,7 +52,14 @@ internal fun ChatTimelineItem(
           Column(Modifier.padding(horizontal = 11.dp, vertical = 9.dp)) {
             Text(authorName(message.author), style = MaterialTheme.typography.labelSmall)
             if (message.text.isNotEmpty()) Text(message.text, style = MaterialTheme.typography.bodyMedium)
-            message.attachments.forEach { Text(it.fileName, style = MaterialTheme.typography.labelMedium) }
+            val context = LocalContext.current
+            message.attachments.forEach { attachment ->
+              val size = Formatter.formatShortFileSize(context, attachment.sizeBytes)
+              Text(
+                stringResource(R.string.attachment_label, attachment.fileName, size),
+                style = MaterialTheme.typography.labelMedium,
+              )
+            }
             if (message.delivery == Delivery.Pending) {
               Text(stringResource(R.string.sending), style = MaterialTheme.typography.labelSmall)
             }

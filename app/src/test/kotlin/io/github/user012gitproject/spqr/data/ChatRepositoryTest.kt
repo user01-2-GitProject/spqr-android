@@ -10,6 +10,7 @@ import io.github.user012gitproject.spqr.model.BridgeEvent
 import io.github.user012gitproject.spqr.model.ChatMessage
 import io.github.user012gitproject.spqr.model.ConnectionState
 import io.github.user012gitproject.spqr.model.Delivery
+import io.github.user012gitproject.spqr.model.OutgoingAttachment
 import io.github.user012gitproject.spqr.model.Personality
 import io.github.user012gitproject.spqr.model.Task
 import io.github.user012gitproject.spqr.model.TaskPreset
@@ -72,6 +73,27 @@ class ChatRepositoryTest {
   }
 
   @Test
+  fun retry_resendsAttachmentWithTheSameMessageKey() = runTest {
+    val bridge = FakeBridgeClient(fixedClock).apply { shouldFail = true }
+    val repo = ChatRepository(bridge, backgroundScope, ids = { "cid-attachment" }, clock = fixedClock)
+    val attachment = OutgoingAttachment("content://sample/1", "notes.txt", "text/plain", 80)
+    repo.start()
+
+    repo.send("", attachments = listOf(attachment))
+    val failed = repo.timeline.value.single() as TimelineItem.Message
+    assertEquals(Delivery.Failed, failed.message.delivery)
+    assertEquals("notes.txt", failed.message.attachments.single().fileName)
+
+    bridge.shouldFail = false
+    repo.retry("cid-attachment")
+
+    val sent = repo.timeline.value.single() as TimelineItem.Message
+    assertEquals(Delivery.Sent, sent.message.delivery)
+    assertEquals(failed.key, sent.key)
+    assertEquals(listOf(attachment), bridge.lastAttachments)
+  }
+
+  @Test
   fun events_duplicateSeqIgnored() = runTest {
     val bridge = FakeBridgeClient(fixedClock)
     val repo = ChatRepository(bridge, backgroundScope, clock = fixedClock)
@@ -123,6 +145,7 @@ private class FakeBridgeClient(private val clock: Clock) : BridgeClient {
   override val events = MutableSharedFlow<BridgeEvent>(extraBufferCapacity = 32)
   var shouldFail = false
   var lastMentions: List<AgentId> = emptyList()
+  var lastAttachments: List<OutgoingAttachment> = emptyList()
   private var seq = 0L
 
   override suspend fun connect() = Unit
@@ -142,9 +165,10 @@ private class FakeBridgeClient(private val clock: Clock) : BridgeClient {
     text: String,
     mentions: List<AgentId>,
     replyToId: String?,
-    attachments: List<io.github.user012gitproject.spqr.model.OutgoingAttachment>,
+    attachments: List<OutgoingAttachment>,
   ): ChatMessage {
     lastMentions = mentions
+    lastAttachments = attachments
     if (shouldFail) throw BridgeException("network", "boom")
     val s = ++seq
     val msg =
@@ -157,6 +181,7 @@ private class FakeBridgeClient(private val clock: Clock) : BridgeClient {
         sentAt = clock.now(),
         replyToId = replyToId,
         mentions = mentions,
+        attachments = attachments.mapIndexed { index, item -> item.preview("$clientMsgId-$index") },
         delivery = Delivery.Sent,
       )
     events.emit(BridgeEvent.MessageCreated(s, msg))
