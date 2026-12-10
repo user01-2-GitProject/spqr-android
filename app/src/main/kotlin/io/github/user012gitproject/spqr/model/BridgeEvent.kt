@@ -26,6 +26,7 @@ sealed interface BridgeEvent {
     val task: Task,
     val assignedBy: Author,
     val presetLabel: String,
+    val remoteOwnerName: String? = null,
   ) : BridgeEvent
 
   data class TaskStatusChanged(

@@ -1,0 +1,10 @@
+{
+  "client_task_id": "00000000-0000-4000-8000-000000000002",
+  "author_name": "Jimmy",
+  "general": "claude",
+  "legionaries": [
+    "codex"
+  ],
+  "preset_id": "review",
+  "personality": "off"
+}

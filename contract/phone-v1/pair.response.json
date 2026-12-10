@@ -1,0 +1,6 @@
+{
+  "device_id": "dev_fixture",
+  "token": "fixture-not-a-real-token",
+  "bridge_id": "br_fixture",
+  "bridge_name": "Example desktop"
+}
